@@ -22,6 +22,8 @@ jobs:
           code=$(jq -r .code release/version.json)
           name=$(jq -r .name release/version.json)
           jq -r .notes release/version.json > notes.md
+          # small fixes are offered quietly in the app's Settings instead of a pop-up
+          if [ "$(jq -r '.quiet // false' release/version.json)" = "true" ]; then printf '\n<!-- quiet -->\n' >> notes.md; fi
           cp release/MrRouter.apk "MrRouter-$code.apk"
           beta=$(jq -r '.beta // false' release/version.json)
           if gh release view "build-$code" >/dev/null 2>&1; then
